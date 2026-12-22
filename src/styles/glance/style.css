@@ -421,7 +421,7 @@ button.active label {
 /* object rows: number, name, state. Base button padding would stack onto
    min-height, so it is set explicitly */
 .glance-exclude-row {
-    min-height: 50px;
+    min-height: 58px;
     padding: 0 12px;
     border-radius: 10px;
 }
@@ -431,7 +431,7 @@ button.active label {
     color: @ph-print;
 }
 .glance-exclude-name { font-size: 24px; color: @text; }
-.glance-exclude-state { font-size: 18px; color: @glance-dim; }
+.glance-exclude-state { font-size: 16px; color: @glance-dim; margin-top: -2px; }
 .glance-exclude-now .glance-exclude-state { color: @ph-print; }
 /* selected: the cyan selection fill with dark text, as everywhere else */
 .glance-exclude-sel { background-color: @ph-prep; }
@@ -450,3 +450,12 @@ button.active label {
     font-weight: bold;
 }
 .glance-exclude-btn:disabled label { color: @glance-dim; font-weight: normal; }
+/* KlipperScreen's 2.5em scrollbar slider took ~55px off the list and
+   truncated the names; a slim bar is enough, since the list scrolls by drag */
+.glance-exclude-side scrollbar slider {
+    min-width: 8px;
+    border-radius: 4px;
+}
+.glance-exclude-side scrollbar.vertical {
+    margin-left: 4px;
+}

@@ -182,11 +182,17 @@ class Panel(ScreenPanel):
             nm = Gtk.Label(label=pretty_name(name), xalign=0, hexpand=True)
             nm.get_style_context().add_class("glance-exclude-name")
             nm.set_ellipsize(Pango.EllipsizeMode.END)
-            st = Gtk.Label(label="", xalign=1)
+            # state goes under the name, not beside it: on the real screen
+            # width a side-by-side state label truncated the names
+            st = Gtk.Label(label="", xalign=0)
             st.get_style_context().add_class("glance-exclude-state")
+            st.set_no_show_all(True)
+            text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True,
+                           valign=Gtk.Align.CENTER)
+            text.pack_start(nm, False, False, 0)
+            text.pack_start(st, False, False, 0)
             box.pack_start(num, False, False, 0)
-            box.pack_start(nm, True, True, 0)
-            box.pack_end(st, False, False, 0)
+            box.pack_start(text, True, True, 0)
             btn.add(box)
             btn.connect("clicked", self.select, name)
             self.list_box.pack_start(btn, False, False, 0)
@@ -214,6 +220,7 @@ class Panel(ScreenPanel):
                 st.set_label(_("printing now"))
             else:
                 st.set_label("")
+            st.set_visible(bool(st.get_label()))
             if name == self.selected:
                 ctx.add_class("glance-exclude-sel")
             btn.set_sensitive(not excluded)
