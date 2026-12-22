@@ -16,7 +16,7 @@ heating, cyan for leveling, green for printing, violet for done, red for
 error. The progress rail and minimal layout make the printer's state
 readable from meters away, without walking up to the screen.
 
-Glance is built on KlipperScreen, not against it: five drop-in panels,
+Glance is built on KlipperScreen, not against it: six drop-in panels,
 one theme, and a small patch. KlipperScreen handles the long tail of
 printer controls; Glance is for everything you want to know at a glance.
 
@@ -62,6 +62,14 @@ printer controls; Glance is for everything you want to know at a glance.
 <tr>
 <td width="50%"><b>Preheat</b> — drag a slider or pick a material profile; the graph shows the last six minutes</td>
 <td width="50%"><b>Extrude</b> — feed or pull filament; repeated taps queue up, and nothing moves while the nozzle is cold</td>
+</tr>
+<tr>
+<td width="50%"><img alt="Exclude object" src="screenshots/exclude.png"></td>
+<td width="50%"></td>
+</tr>
+<tr>
+<td width="50%"><b>Exclude object</b> — tap a failed part on the map or in the list to drop it from the rest of the print</td>
+<td width="50%"></td>
 </tr>
 </table>
 
@@ -136,8 +144,12 @@ install_script: install.sh
 Glance adapts to what your printer actually has. Buttons for features
 your machine doesn't support simply don't appear: no filament
 load/unload macros, no filament buttons; no quad gantry leveling, no QGL
-button; no probe, no Save Z. There's nothing to configure — the screens
-look at your printer's setup and show what applies.
+button; no probe, no Save Z; no object data in the print, no Exclude
+object button. (That one needs `[exclude_object]` in `printer.cfg` and
+`enable_object_processing: True` under `[file_manager]` in
+`moonraker.conf`, so the parts in each upload are labelled.) There's
+nothing to configure — the screens look at your printer's setup and show
+what applies.
 
 One thing is worth adopting for the full experience: `glance.cfg` (the
 installer puts it next to your printer config, ready to include). It
