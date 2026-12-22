@@ -412,3 +412,41 @@ button.active label {
     color: #f2f4f7;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
+
+/* ---- glance exclude-object panel ---- */
+
+.glance-exclude-side {
+    padding: 4px 6px 8px 0;
+}
+/* object rows: number, name, state. Base button padding would stack onto
+   min-height, so it is set explicitly */
+.glance-exclude-row {
+    min-height: 50px;
+    padding: 0 12px;
+    border-radius: 10px;
+}
+.glance-exclude-num {
+    font-family: "Anton";
+    font-size: 26px;
+    color: @ph-print;
+}
+.glance-exclude-name { font-size: 24px; color: @text; }
+.glance-exclude-state { font-size: 18px; color: @glance-dim; }
+.glance-exclude-now .glance-exclude-state { color: @ph-print; }
+/* selected: the cyan selection fill with dark text, as everywhere else */
+.glance-exclude-sel { background-color: @ph-prep; }
+.glance-exclude-sel label,
+.glance-exclude-sel .glance-exclude-num,
+.glance-exclude-sel .glance-exclude-state { color: #0b0d10; }
+.glance-exclude-sel .glance-exclude-name { font-weight: bold; }
+.glance-exclude-off { opacity: 0.55; }
+.glance-exclude-off .glance-exclude-num { color: @glance-dim; }
+.glance-exclude-off .glance-exclude-name { text-decoration-line: line-through; }
+.glance-exclude-off .glance-exclude-state { color: @ph-err; }
+/* the destructive verb: red bold text on the standard dark button */
+.glance-exclude-btn label {
+    color: @ph-err;
+    font-size: 28px;
+    font-weight: bold;
+}
+.glance-exclude-btn:disabled label { color: @glance-dim; font-weight: normal; }

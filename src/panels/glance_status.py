@@ -688,12 +688,18 @@ class Panel(ScreenPanel):
             {"name": _("Cancel Print"), "response": Gtk.ResponseType.OK, "style": "dialog-error"},
             {"name": _("Go Back"), "response": Gtk.ResponseType.CANCEL, "style": "dialog-info"},
         ]
+        if self._can_exclude() and self.phase == "print":
+            # often only one part has failed: offer dropping just that one
+            buttons.insert(0, {"name": _("Exclude Object"), "response": Gtk.ResponseType.APPLY})
         label = Gtk.Label(hexpand=True, vexpand=True, wrap=True)
         label.set_markup(_("Are you sure you wish to cancel this print?"))
         self._gtk.Dialog(_("Cancel"), buttons, label, self.cancel_confirm)
 
     def cancel_confirm(self, dialog, response_id):
         self._gtk.remove_dialog(dialog)
+        if response_id == Gtk.ResponseType.APPLY:
+            self.open_exclude()
+            return
         if response_id != Gtk.ResponseType.OK:
             return
         self.btn_stop.set_sensitive(False)
@@ -749,11 +755,14 @@ class Panel(ScreenPanel):
         box.pack_start(grid, False, False, 0)
 
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        # exclude object: only offered while the print has parts to drop
+        self.sheet_exclude = Gtk.Button(label=_("Exclude object"))
+        self.sheet_exclude.connect("clicked", self.sheet_open_exclude)
         settings = Gtk.Button(label=_("Settings"))
         settings.connect("clicked", self.sheet_settings)
         close = Gtk.Button(label=_("Close"))
         close.connect("clicked", self.close_sheet)
-        for b in (settings, close):
+        for b in (self.sheet_exclude, settings, close):
             b.get_style_context().add_class("glance-row-btn")
             row.pack_start(b, True, True, 0)
         box.pack_start(row, False, False, 0)
@@ -764,6 +773,7 @@ class Panel(ScreenPanel):
         backdrop.show_all()
         backdrop.hide()
         backdrop.set_no_show_all(True)
+        self.sheet_exclude.set_no_show_all(True)  # _update_sheet decides
         return backdrop
 
     def save_zoffset(self, widget):
@@ -780,6 +790,24 @@ class Panel(ScreenPanel):
     def close_sheet(self, widget=None, event=None):
         self.backdrop.hide()
         return True
+
+    def _can_exclude(self):
+        # at least two parts still printing: excluding the last one would
+        # just leave the print moving air - that's what Cancel is for
+        objects = self._printer.get_stat("exclude_object", "objects")
+        excluded = self._printer.get_stat("exclude_object", "excluded_objects")
+        if not isinstance(objects, list):
+            return False
+        excluded = excluded if isinstance(excluded, list) else []
+        remaining = [o for o in objects if o.get("name") not in excluded]
+        return self.state in ("printing", "paused") and len(remaining) > 1
+
+    def open_exclude(self, widget=None):
+        self._screen.show_panel("glance_exclude")
+
+    def sheet_open_exclude(self, widget):
+        self.close_sheet()
+        self.open_exclude()
 
     def sheet_settings(self, widget):
         self.close_sheet()
@@ -822,6 +850,7 @@ class Panel(ScreenPanel):
     def _update_sheet(self):
         if not self.backdrop.get_visible():
             return
+        self.sheet_exclude.set_visible(self._can_exclude())
         gs = self._printer.get_stat
 
         pos = gs("gcode_move", "gcode_position")
@@ -871,4 +900,12 @@ class Panel(ScreenPanel):
         # when a reload is genuinely needed.
         if self.phase == "prep" and self.pulse_timeout is None:
             self.pulse_timeout = GLib.timeout_add(180, self._pulse)
+        # KlipperScreen only feeds updates to the top panel, so a state change
+        # that happened while a sub-panel (exclude, extrude) was open never
+        # reached this one; catch up from the printer's cached state
+        state = self._printer.get_stat("print_stats", "state")
+        if isinstance(state, str) and state:
+            self.set_job_state(state, self._printer.get_stat("print_stats", "message") or "")
+            self.refresh_view()
+            self._show_buttons()
         self._query_zoff_base()
